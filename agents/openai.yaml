@@ -1,0 +1,4 @@
+interface:
+  display_name: "Literature Search Screening"
+  short_description: "Plan multi-source searches, Zotero handoff, and screening"
+  default_prompt: "Use $literature-search-and-screening to design a reproducible multi-source literature search, log source provenance, prepare Zotero-ready candidates, deduplicate records, and document screening decisions."

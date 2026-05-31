@@ -23,7 +23,10 @@ For each source in `source_list`, include:
 - source_name
 - role: structured_primary, broad_discovery, citation_index, doi_registry, domain_database, or supplemental
 - reproducibility: high, medium, or partial
-- access_method: API, connector, manual_export, browser_search, or user_provided_file
+- access_method: MCP, API, connector, manual_export, browser_search, user_provided_file, or local_file_scan
+- mcp_server when applicable
+- tool_name when applicable
+- local_path, drive_file_id, or export_file when the source is file-based
 - rationale
 
 Recommended source roles:
@@ -43,14 +46,20 @@ Recommended source roles:
 - source_role
 - reproducibility
 - access_method
+- mcp_server
+- tool_name
 - query_string
 - filters
+- tool_parameters
 - search_url
 - export_file
+- local_path
+- drive_file_id
 - run_date
 - retrieval_timestamp
 - result_count_reported
 - records_exported
+- cursor_or_page_token
 - notes
 
 For Google Scholar, record:
@@ -69,10 +78,12 @@ For Google Scholar, record:
 - source_database
 - source_query_id
 - year
+- journal_or_source
 - doi
 - pmid
 - pmcid
 - openalex_id
+- crossref_member
 - wos_accession
 - scopus_eid
 - google_scholar_cid
@@ -97,6 +108,8 @@ For Google Scholar, record:
 - journal_or_source
 - source_database
 - source_query_id
+- mcp_server
+- tool_name
 - doi
 - pmid
 - pmcid
@@ -113,6 +126,9 @@ For Google Scholar, record:
 - keywords
 - publication_type
 - source_reproducibility
+- source_access_method
+- local_path
+- drive_file_id
 - duplicate_group_id
 - duplicate_status
 - zotero_key
@@ -130,6 +146,8 @@ For Google Scholar, record:
 - pdf_url
 - full_text_status
 - retrieval_source
+- local_path
+- drive_file_id
 - retrieval_date
 - zotero_key
 - notes
@@ -190,10 +208,28 @@ PubMed, PMC, and Europe PMC:
 OpenAlex:
 - Use for broad non-biomedical discovery and cross-disciplinary coverage.
 - Capture OpenAlex ID, DOI, concepts, source title, publication year, and open-access location when available.
+- When OpenAlex MCP is available, prefer `openalex_search_entities` for works, authors, sources, institutions, topics, keywords, publishers, and funders; use `openalex_resolve_name` before name-based filters; use `openalex_analyze_trends` for trend/context checks; use `openalex_get_citation_graph` for one-hop citation expansion.
 
 Crossref:
 - Use primarily for DOI and metadata resolution.
 - Do not treat Crossref alone as exhaustive topic search coverage.
+- When Crossref MCP is available, prefer `crossref_get_work` for DOI metadata, `crossref_search_works` for title/author/DOI resolution, `crossref_get_references` for outgoing reference lists, `crossref_search_journals` for venue checks, and `crossref_search_funders` for funder-scoped searches.
+
+Zotero:
+- Use Zotero MCP to search the user's existing library before external searches when the user asks about known, saved, or local literature.
+- Prefer DOI, PMID, PMCID, or rich metadata imports over webpage-only imports.
+- Store `zotero_key`, collection, tags, and attachment status so later extraction can round-trip to the library.
+- After importing new records, refresh or rebuild the Zotero search database when that tool is available before semantic searches.
+
+File, Drive, and local library inputs:
+- Treat local folders, Google Drive files, RIS/BibTeX exports, CSV/XLSX sheets, Word bibliographies, and PDF batches as provenance-bearing sources, not as already validated metadata.
+- Preserve local path, Drive file ID, source filename, export date, and parser/extraction notes.
+- Resolve bibliographic identifiers through Crossref, PubMed, OpenAlex, or Zotero before deduplication when possible.
+
+STAC/GEE and geospatial data:
+- Use STAC, Google Earth Engine, or local geospatial scripts for dataset and environmental-context discovery in remote-sensing or ecology reviews.
+- Record dataset IDs, collection names, spatial/temporal filters, and access dates separately from scholarly article records.
+- Do not merge dataset records into `candidates.csv` unless the review explicitly includes datasets as citable evidence.
 
 Web of Science and Scopus:
 - Prefer direct exports when connector/API access is unavailable.

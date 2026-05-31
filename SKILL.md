@@ -9,6 +9,18 @@ Use this skill to build a review corpus without losing provenance. Treat it as t
 
 Do not summarize literature before the search and screening path is documented. Search logs and screening decisions are part of the review method, not optional bookkeeping.
 
+## Local Tool Routing
+
+Prefer configured MCP tools and connectors over ad hoc web searches when they are available. Record the exact server/tool, query, filters, run date, and any returned stable identifiers in `source_log.csv`.
+
+- PubMed MCP: use for PubMed, PMC, Europe PMC, PMID/PMCID/DOI conversion, metadata fetch, and PMC full-text retrieval.
+- OpenAlex MCP: use `openalex_search_entities` for broad cross-disciplinary discovery, `openalex_resolve_name` before filtering by author, institution, source, topic, publisher, or funder names, `openalex_analyze_trends` for volume/trend/context checks, and `openalex_get_citation_graph` for one-hop citation expansion.
+- Crossref MCP: use `crossref_get_work` for DOI metadata, `crossref_search_works` for DOI/title/author resolution and metadata cleanup, `crossref_get_references` for outgoing reference lists, and journal/funder tools only when the search question needs venue or funder scoping.
+- Zotero MCP: use semantic or metadata search to check the user's existing library before external searches when the user asks about known/local literature. Use DOI/PMID/PMCID-rich imports when handing candidates to Zotero, store the returned `zotero_key`, and refresh/search the Zotero index after adding records when that tool is available.
+- STAC/GEE/local geospatial tools: use only for environmental, remote-sensing, or dataset-discovery context, such as Sentinel, ERA5, lake, climate, land-cover, or field-site data. Do not count datasets as scholarly records unless the review explicitly includes data products.
+- File and Drive connectors: when the user provides local folders, Google Drive files, exported database records, PDFs, RIS/BibTeX, CSV/XLSX, or Word/PDF bibliographies, treat them as `user_provided_file`, `manual_export`, or `local_file_scan` sources. Resolve missing DOI/PMID/OpenAlex IDs through Crossref, PubMed, OpenAlex, and Zotero instead of trusting filenames alone.
+- If a configured MCP is unavailable in the current session, fall back to the corresponding public API, official export, or browser workflow and explicitly mark the fallback in the provenance log.
+
 ## Workflow
 
 1. Translate the scope into concepts.
@@ -18,7 +30,7 @@ Do not summarize literature before the search and screening path is documented. 
 
 2. Design the search plan before running searches.
 - List each source, why it is included, and whether it is a structured primary source, broad discovery source, citation index, registry, or supplemental source.
-- Save the exact query string, filters, API URL, exported file name, or browser URL for each source.
+- Save the exact query string, filters, MCP server/tool name, API URL, exported file name, local path, Drive file ID, or browser URL for each source.
 - Record run dates explicitly. For web or browser searches, also record retrieval timestamp, language, region when known, and result page/rank.
 
 3. Choose source tiers deliberately.
@@ -32,6 +44,7 @@ Do not summarize literature before the search and screening path is documented. 
 - Keep source-specific raw identifiers: PMID, PMCID, DOI, OpenAlex ID, Crossref DOI/member metadata, Web of Science accession number, Scopus EID, Google Scholar data-cid, and source URL when available.
 - For Web of Science and Scopus, prefer exported records with accession IDs and abstracts when direct connector access is unavailable.
 - For Google Scholar, record query URL, data-cid, rank, cited-by count, full-text link, and date retrieved. Do not treat Scholar rank as stable evidence.
+- For MCP and connector searches, record the server name, tool name, input parameters, returned cursor/page token when relevant, and whether results came from a local library, remote database, or user-provided file.
 
 5. Deduplicate conservatively.
 - Deduplicate by DOI first.
